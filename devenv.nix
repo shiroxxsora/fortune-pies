@@ -8,7 +8,7 @@ in
 {
   languages.rust.enable = true;
 
-  packages = with pkgs; [ sqlx-cli xh ];
+  packages = with pkgs; [ sqlx-cli xh prek convco mdformat shfmt shellcheck ];
 
   services.postgres = {
     enable = true;
@@ -23,6 +23,9 @@ in
   process.proxy.enable = true;
   env.API_URL = "http://${apiHostname}";
   env.PORT = toString config.processes.api.ports.http.value;
+
+  scripts.fmt.exec = "bash ${pkgs.lib.escapeShellArg "${config.devenv.root}/scripts/quality.sh"} fmt";
+  scripts.chk.exec = "bash ${pkgs.lib.escapeShellArg "${config.devenv.root}/scripts/quality.sh"} chk";
 
   tasks."app:migrate" = {
     exec = "sqlx migrate run";
