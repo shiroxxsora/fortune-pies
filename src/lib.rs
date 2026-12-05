@@ -11,7 +11,7 @@ mod tests {
 
     #[test]
     fn rejects_blank_predictions() {
-        assert!(is_valid_prediction("  \n "));
+        assert!(!is_valid_prediction("  \n "));
         assert!(is_valid_prediction("Удача рядом"));
     }
 }
