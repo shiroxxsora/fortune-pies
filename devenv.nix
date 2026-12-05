@@ -1,3 +1,4 @@
 { ... }:
 {
+  languages.rust.enable = true;
 }

@@ -2,3 +2,8 @@
 /.direnv/
 /devenv.local.nix
 /result
+
+
+# Added by cargo
+
+/target
