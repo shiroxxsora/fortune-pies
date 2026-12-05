@@ -1,8 +1,9 @@
 use chrono::{DateTime, Utc};
+use serde::Serialize;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-#[derive(FromRow)]
+#[derive(FromRow, Serialize)]
 pub struct Pie {
     pub id: Uuid,
     pub prediction: String,
