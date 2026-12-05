@@ -2,7 +2,7 @@
 {
   languages.rust.enable = true;
 
-  packages = [ pkgs.sqlx-cli ];
+  packages = with pkgs; [ sqlx-cli xh ];
 
   services.postgres = {
     enable = true;
