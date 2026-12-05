@@ -83,3 +83,13 @@ prek run --all-files
 
 Хук `pre-commit` запускает `chk`, а `commit-msg` проверяет формат сообщения через
 `convco`.
+
+SQLx проверяет запрос по закоммиченным метаданным `.sqlx/`. Локально без БД используйте
+`SQLX_OFFLINE=true devenv shell -- chk` и
+`SQLX_OFFLINE=true devenv shell -- cargo test --locked`. GitHub Actions запускает эти
+проверки на каждом push и pull request.
+
+После изменения SQL-запроса или схемы примените миграции к учебной БД и обновите
+метаданные командой
+`secretspec run --profile development -- cargo sqlx prepare -- --all-targets`.
+SecretSpec подставляет пароль в процессы приложения и миграций при запуске.

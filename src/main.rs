@@ -1,5 +1,6 @@
 use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
 use prediction_pies::db::{Pie, random_pie};
+use prediction_pies::is_valid_prediction;
 use sqlx::PgPool;
 use std::env;
 use tokio::net::TcpListener;
@@ -15,11 +16,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn pie(State(pool): State<PgPool>) -> Result<Json<Pie>, StatusCode> {
-    random_pie(&pool).await.map(Json).map_err(|error| {
-        if matches!(error, sqlx::Error::RowNotFound) {
-            StatusCode::NOT_FOUND
-        } else {
-            StatusCode::INTERNAL_SERVER_ERROR
-        }
-    })
+    match random_pie(&pool).await {
+        Ok(pie) if is_valid_prediction(&pie.prediction) => Ok(Json(pie)),
+        Err(sqlx::Error::RowNotFound) => Err(StatusCode::NOT_FOUND),
+        _ => Err(StatusCode::INTERNAL_SERVER_ERROR),
+    }
 }

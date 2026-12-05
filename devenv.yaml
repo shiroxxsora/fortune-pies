@@ -2,7 +2,3 @@ require_version: ">=2.3"
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-
-secretspec:
-  enable: true
-  profile: development
