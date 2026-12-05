@@ -40,11 +40,13 @@ xh --ignore-stdin GET "$API_URL/pie"
 администратора, используйте `DEVENV_PROXY_LISTEN=127.0.0.1:8080 devenv up -d` и URL с
 портом из журнала.
 
-Для профиля staging заведите отдельную запись
-`secretspec set PGPASSWORD --profile staging`. В PostgreSQL создайте роль
-`CREATE ROLE pies_staging LOGIN IN ROLE pies;` и задайте ей этот пароль через
-`\password pies_staging`. Запускайте staging из отдельного клона командой
-`devenv --profile staging up`.
+Для staging в отдельном клоне запустите `devenv --profile staging up -d postgres`.
+Сохраните отдельный пароль через `secretspec set PGPASSWORD --profile staging`. Узнайте
+сокет и порт командой
+`devenv --profile staging eval services.postgres.settings.unix_socket_directories env.PGPORT`.
+Через этот сокет создайте роль `CREATE ROLE pies_staging LOGIN IN ROLE pies;` и задайте
+ей сохранённый пароль командой `\password pies_staging`. Затем выполните
+`devenv --profile staging down` и `devenv --profile staging up -d`.
 
 В Zsh для автоматической активации добавьте `eval "$(direnv hook zsh)"` в `~/.zshrc`,
 затем выполните `direnv allow` в корне проекта.
