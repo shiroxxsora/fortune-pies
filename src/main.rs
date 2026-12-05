@@ -7,7 +7,8 @@ use tokio::net::TcpListener;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pool = PgPool::connect(&env::var("DATABASE_URL")?).await?;
-    let listener = TcpListener::bind(env::var("APP_ADDR")?).await?;
+    let port: u16 = env::var("PORT")?.parse()?;
+    let listener = TcpListener::bind(("127.0.0.1", port)).await?;
     let app = Router::new().route("/pie", get(pie)).with_state(pool);
     axum::serve(listener, app).await?;
     Ok(())
