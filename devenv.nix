@@ -30,7 +30,8 @@ in
   env.DATABASE_URL = "postgresql://pies@127.0.0.1:${toString config.env.PGPORT}/pies";
   process.proxy.enable = true;
   env.API_URL = "http://${apiHostname}";
-  profiles.staging.env = {
+  env.SQLX_OFFLINE = "true";
+  profiles.staging.module.env = {
     SECRETSPEC_PROFILE = "staging";
     DATABASE_URL = pkgs.lib.mkForce "postgresql://pies_staging@127.0.0.1:${toString config.env.PGPORT}/pies";
   };
