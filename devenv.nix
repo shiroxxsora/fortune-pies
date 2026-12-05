@@ -4,6 +4,12 @@ let
     builtins.hashString "sha256" config.devenv.root
   );
   apiHostname = "api.fortune-pies-${instanceId}.localhost";
+  # convco 0.7.2 requires the experimental SHA-256 build of libgit2.
+  convco = pkgs.convco.overrideAttrs (previous: {
+    preBuild = (previous.preBuild or "") + ''
+      unset LIBGIT2_NO_VENDOR
+    '';
+  });
 in
 {
   languages.rust.enable = true;
@@ -11,7 +17,7 @@ in
   packages = with pkgs; [
     sqlx-cli xh prek convco mdformat shfmt shellcheck
     gnupg pass fzf zstd secretspec
-  ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ wl-clipboard ];
+  ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ wl-clipboard ];
 
   services.postgres = {
     enable = true;
