@@ -1,4 +1,10 @@
 { config, pkgs, ... }:
+let
+  instanceId = builtins.substring 0 12 (
+    builtins.hashString "sha256" config.devenv.root
+  );
+  apiHostname = "api.fortune-pies-${instanceId}.localhost";
+in
 {
   languages.rust.enable = true;
 
@@ -14,6 +20,8 @@
   };
 
   env.DATABASE_URL = "postgresql://pies:pies@127.0.0.1:${toString config.env.PGPORT}/pies";
+  process.proxy.enable = true;
+  env.API_URL = "http://${apiHostname}";
   env.PORT = toString config.processes.api.ports.http.value;
 
   tasks."app:migrate" = {
@@ -24,6 +32,7 @@
   processes.api = {
     exec = "cargo run --locked";
     after = [ "app:migrate" ];
+    proxy.hostname = apiHostname;
     ports.http.allocate = 3000;
     env.PORT = toString config.processes.api.ports.http.value;
   };
